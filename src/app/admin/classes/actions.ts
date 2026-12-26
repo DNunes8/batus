@@ -23,9 +23,18 @@ import {
 export async function openNextTwoWeeks() {
   await assertAdmin();
   const supabase = await createClient();
+  // Extend from what is open now. Fail closed: if this read errors we don't
+  // know the current end, and writing "today + 14" could cut short a window
+  // that was already open further.
+  const { data: current, error: readError } = await supabase
+    .from("settings")
+    .select("value")
+    .eq("key", "bookable_until")
+    .maybeSingle();
+  if (readError) throw new Error(readError.message);
   const { error } = await supabase
     .from("settings")
-    .upsert({ key: "bookable_until", value: nextWindowEnd() });
+    .upsert({ key: "bookable_until", value: nextWindowEnd(current?.value) });
   if (error) throw new Error(error.message);
 
   revalidatePath("/aulas");

@@ -9,6 +9,7 @@ import {
   cutoffLabel,
   getBookableUntil,
   getCancellationCutoffHours,
+  nextWindowEnd,
 } from "@/lib/booking-window";
 import {
   deleteClassTemplate,
@@ -114,7 +115,7 @@ export default async function ClassesListPage() {
             )}
           </p>
           <ConfirmForm
-            message="Abrir marcações para as próximas 2 semanas?"
+            message={`Abrir marcações até ${formatDayHeader(nextWindowEnd(bookableUntil))}?`}
             action={openNextTwoWeeks}
           >
             <button

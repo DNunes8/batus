@@ -68,7 +68,20 @@ export async function getBookableUntil(): Promise<string> {
   return typeof raw === "string" ? raw : todayLisbon();
 }
 
-// The date the button would open to from today.
-export function nextWindowEnd(today = todayLisbon()): string {
-  return addDays(today, BOOKING_WINDOW_DAYS);
+// Where "Abrir próximas 2 semanas" opens booking to: two weeks past whatever is
+// already open, or two weeks from today if the window has lapsed. It used to be
+// always "today + 14", so once the window reached that date another press
+// changed nothing — and over the Christmas break, with the coming week's
+// classes cancelled, the coach could not open the two weeks after it.
+export function nextWindowEnd(
+  current?: string | null,
+  today = todayLisbon(),
+): string {
+  const from =
+    typeof current === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(current) &&
+    current > today
+      ? current
+      : today;
+  return addDays(from, BOOKING_WINDOW_DAYS);
 }
